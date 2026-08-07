@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Magic 8-Ball · Ask the Void</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void: #0b0620;
+    --deep: #1a1033;
+    --violet: #6d3fc0;
+    --glow: #a879ff;
+    --gold: #f0c674;
+    --mist: #f4f0ff;
+    --mist-dim: #c9bfe8;
+    --ring: rgba(168,121,255,0.35);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html,body{height:100%;}
+
+  body{
+    background:
+      radial-gradient(circle at 20% 10%, rgba(109,63,192,0.25), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(168,121,255,0.18), transparent 45%),
+      var(--void);
+    font-family:'Poppins', sans-serif;
+    color:var(--mist);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    overflow-x:hidden;
+    position:relative;
+    padding:40px 20px;
+  }
+
+  /* twinkling stars */
+  #stars{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+  }
+  .star{
+    position:absolute;
+    width:2px;height:2px;
+    background:var(--mist);
+    border-radius:50%;
+    opacity:0.6;
+    animation:twinkle 3.5s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:0.15; transform:scale(1);}
+    50%{opacity:0.9; transform:scale(1.6);}
+  }
+
+  header{
+    text-align:center;
+    z-index:1;
+    margin-bottom:34px;
+  }
+
+  .eyebrow{
+    font-family:'Poppins', sans-serif;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    font-size:0.7rem;
+    color:var(--gold);
+    margin-bottom:10px;
+  }
+
+  h1{
+    font-family:'Cinzel', serif;
+    font-weight:700;
+    font-size:clamp(2rem, 5vw, 3.2rem);
+    background:linear-gradient(180deg, var(--mist) 0%, var(--glow) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    letter-spacing:0.02em;
+  }
+
+  .subtitle{
+    margin-top:10px;
+    font-size:0.95rem;
+    font-style:italic;
+    color:var(--mist-dim);
+    font-weight:300;
+  }
+
+  main{
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:32px;
+    width:100%;
+    max-width:520px;
+  }
+
+  /* question input */
+  .question-wrap{
+    width:100%;
+  }
+
+  #question{
+    width:100%;
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(168,121,255,0.3);
+    border-radius:14px;
+    padding:14px 18px;
+    color:var(--mist);
+    font-family:'Poppins', sans-serif;
+    font-size:0.95rem;
+    outline:none;
+    transition:border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  #question::placeholder{color:var(--mist-dim); opacity:0.6;}
+  #question:focus{
+    border-color:var(--glow);
+    box-shadow:0 0 0 4px var(--ring);
+  }
+
+  /* THE BALL */
+  .ball-stage{
+    position:relative;
+    width:280px;
+    height:280px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .aura{
+    position:absolute;
+    inset:-30px;
+    border-radius:50%;
+    background:radial-gradient(circle, var(--ring), transparent 70%);
+    filter:blur(6px);
+    animation:pulse 3.2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{transform:scale(0.94); opacity:0.7;}
+    50%{transform:scale(1.05); opacity:1;}
+  }
+
+  #ball{
+    position:relative;
+    width:260px;
+    height:260px;
+    border-radius:50%;
+    background:
+      radial-gradient(circle at 32% 28%, #3a2564 0%, var(--deep) 45%, #05030d 100%);
+    box-shadow:
+      inset -14px -14px 40px rgba(0,0,0,0.6),
+      inset 10px 10px 30px rgba(168,121,255,0.15),
+      0 20px 50px rgba(0,0,0,0.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    transition:transform 0.15s ease;
+    user-select:none;
+  }
+  #ball:active{transform:scale(0.97);}
+  #ball.shaking{animation:shake 0.6s ease;}
+  @keyframes shake{
+    0%,100%{transform:rotate(0);}
+    15%{transform:translate(-6px,3px) rotate(-4deg);}
+    30%{transform:translate(6px,-4px) rotate(4deg);}
+    45%{transform:translate(-5px,4px) rotate(-3deg);}
+    60%{transform:translate(5px,-3px) rotate(3deg);}
+    75%{transform:translate(-3px,2px) rotate(-2deg);}
+    90%{transform:translate(3px,-2px) rotate(2deg);}
+  }
+
+  .window{
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #241849, #0a0616 80%);
+    box-shadow:
+      inset 0 0 25px rgba(0,0,0,0.8),
+      0 0 18px rgba(168,121,255,0.25);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .window::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg, rgba(168,121,255,0.12), transparent 55%);
+  }
+
+  #answer{
+    font-family:'Cinzel', serif;
+    font-weight:600;
+    font-size:1rem;
+    line-height:1.35;
+    color:var(--gold);
+    text-align:center;
+    opacity:0;
+    transform:translateY(6px) scale(0.9);
+    transition:opacity 0.35s ease, transform 0.35s ease;
+    z-index:1;
+    text-shadow:0 0 12px rgba(240,198,116,0.5);
+  }
+  #answer.visible{
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
+
+  .hint{
+    font-size:0.75rem;
+    color:var(--mist-dim);
+    letter-spacing:0.05em;
+    opacity:0.7;
+  }
+
+  /* button */
+  #askBtn{
+    font-family:'Cinzel', serif;
+    font-weight:600;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    font-size:0.85rem;
+    color:var(--void);
+    background:linear-gradient(135deg, var(--gold), #e6a94e);
+    border:none;
+    padding:15px 40px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:0 10px 28px rgba(240,198,116,0.25);
+    transition:transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  #askBtn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 14px 34px rgba(240,198,116,0.35);
+  }
+  #askBtn:active{transform:translateY(0) scale(0.98);}
+  #askBtn:disabled{
+    opacity:0.5;
+    cursor:not-allowed;
+    transform:none;
+  }
+
+  footer{
+    z-index:1;
+    margin-top:38px;
+    font-size:0.72rem;
+    color:var(--mist-dim);
+    opacity:0.55;
+    text-align:center;
+  }
+
+  @media (max-width:400px){
+    .ball-stage{width:220px; height:220px;}
+    #ball{width:200px; height:200px;}
+    .window{width:120px; height:120px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<header>
+  <div class="eyebrow">Est. Somewhere Beyond Reason</div>
+  <h1>The Magic 8-Ball</h1>
+  <p class="subtitle">Ask your question. The void already knows the answer.</p>
+</header>
+
+<main>
+  <div class="question-wrap">
+    <input type="text" id="question" placeholder="Type your question, then shake the ball…" maxlength="120">
+  </div>
+
+  <div class="ball-stage">
+    <div class="aura"></div>
+    <div id="ball">
+      <div class="window">
+        <p id="answer">Ask a question first</p>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint">Click the ball to reveal your fate</p>
+
+  <button id="askBtn">Shake the Ball</button>
+</main>
+
+<footer>Not responsible for decisions made based on a plastic sphere.</footer>
+
+<script>
+  // ---- Customizable answers array ----
+  const answers = [
+    "It is certain",
+    "Without a doubt",
+    "Yes, definitely",
+    "You may rely on it",
+    "As I see it, yes",
+    "Most likely",
+    "Outlook good",
+    "Signs point to yes",
+    "Reply hazy, try again",
+    "Ask again later",
+    "Better not tell you now",
+    "Cannot predict now",
+    "Concentrate and ask again",
+    "Don't count on it",
+    "My reply is no",
+    "My sources say no",
+    "Outlook not so good",
+    "Very doubtful"
+  ];
+
+  const ball = document.getElementById('ball');
+  const answerEl = document.getElementById('answer');
+  const askBtn = document.getElementById('askBtn');
+  const questionInput = document.getElementById('question');
+
+  let isShaking = false;
+
+  function getRandomAnswer(){
+    const index = Math.floor(Math.random() * answers.length);
+    return answers[index];
+  }
+
+  function revealAnswer(){
+    if(isShaking) return;
+
+    const question = questionInput.value.trim();
+    if(question === ""){
+      answerEl.classList.remove('visible');
+      answerEl.textContent = "Ask a question first";
+      questionInput.focus();
+      questionInput.style.borderColor = "#e06666";
+      setTimeout(() => { questionInput.style.borderColor = ""; }, 700);
+      return;
+    }
+
+    isShaking = true;
+    askBtn.disabled = true;
+    answerEl.classList.remove('visible');
+    ball.classList.add('shaking');
+
+    setTimeout(() => {
+      ball.classList.remove('shaking');
+      answerEl.textContent = getRandomAnswer();
+      answerEl.classList.add('visible');
+      isShaking = false;
+      askBtn.disabled = false;
+    }, 650);
+  }
+
+  askBtn.addEventListener('click', revealAnswer);
+  ball.addEventListener('click', revealAnswer);
+  questionInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') revealAnswer();
+  });
+
+  // ---- generate background stars ----
+  const starsContainer = document.getElementById('stars');
+  const STAR_COUNT = 60;
+  for(let i = 0; i < STAR_COUNT; i++){
+    const star = document.createElement('div');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.animationDelay = (Math.random() * 3.5) + 's';
+    star.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+    starsContainer.appendChild(star);
+  }
+</script>
+
+</body>
+</html>
